@@ -25,10 +25,8 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 
 const SOURCE_STYLE: Record<string, string> = {
-  manual:
-    "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
-  glossary:
-    "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300",
+  manual: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  glossary: "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300",
   ai: "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300",
 };
 

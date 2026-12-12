@@ -41,7 +41,10 @@ export async function PUT(
 
   const existing = await prisma.glossaryEntry.findUnique({ where: { id } });
   if (!existing) {
-    return NextResponse.json({ error: "Nota não encontrada." }, { status: 404 });
+    return NextResponse.json(
+      { error: "Nota não encontrada." },
+      { status: 404 },
+    );
   }
 
   const entry = await prisma.glossaryEntry.update({
@@ -71,7 +74,10 @@ export async function DELETE(
 
   const existing = await prisma.glossaryEntry.findUnique({ where: { id } });
   if (!existing) {
-    return NextResponse.json({ error: "Nota não encontrada." }, { status: 404 });
+    return NextResponse.json(
+      { error: "Nota não encontrada." },
+      { status: 404 },
+    );
   }
 
   await prisma.glossaryEntry.delete({ where: { id } });

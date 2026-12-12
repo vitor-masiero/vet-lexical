@@ -38,7 +38,10 @@ export async function PUT(
 
   const existing = await prisma.flashcard.findUnique({ where: { id } });
   if (!existing) {
-    return NextResponse.json({ error: "Card não encontrado." }, { status: 404 });
+    return NextResponse.json(
+      { error: "Card não encontrado." },
+      { status: 404 },
+    );
   }
 
   const card = await prisma.flashcard.update({
@@ -62,7 +65,10 @@ export async function DELETE(
 
   const existing = await prisma.flashcard.findUnique({ where: { id } });
   if (!existing) {
-    return NextResponse.json({ error: "Card não encontrado." }, { status: 404 });
+    return NextResponse.json(
+      { error: "Card não encontrado." },
+      { status: 404 },
+    );
   }
 
   await prisma.flashcard.delete({ where: { id } });

@@ -37,12 +37,12 @@ user's language. This README and the codebase are documented in English.
 
 ## The problem
 
-| Before | After |
-| --- | --- |
-| Search the web for every new term | One search box with a veterinary-focused assistant |
-| Copy definitions into random notes | Every word is saved to a structured glossary |
-| Notes get lost | Data lives in PostgreSQL and is always reachable |
-| Passive reading | Active recall through flashcards |
+| Before                             | After                                              |
+| ---------------------------------- | -------------------------------------------------- |
+| Search the web for every new term  | One search box with a veterinary-focused assistant |
+| Copy definitions into random notes | Every word is saved to a structured glossary       |
+| Notes get lost                     | Data lives in PostgreSQL and is always reachable   |
+| Passive reading                    | Active recall through flashcards                   |
 
 The goal was **not** to build another generic dictionary. It was to make the
 study loop fast enough that it actually gets used on a phone between classes.
@@ -52,6 +52,7 @@ study loop fast enough that it actually gets used on a phone between classes.
 ## Features
 
 ### AI word lookup
+
 - Veterinary-focused definitions in pt-BR.
 - Structured output: term, definition, examples **with sources**, synonyms, and
   an optional note.
@@ -61,12 +62,14 @@ study loop fast enough that it actually gets used on a phone between classes.
 - The searched term is highlighted inside the definition and examples.
 
 ### Glossary
+
 - Searchable/filterable list of every saved word.
 - Edit any note in a modal (term, meaning, examples, synonyms, note).
 - Delete with confirmation.
 - Convert a word into a flashcard in one tap (idempotent — no duplicates).
 
 ### Flashcards
+
 - **Study mode**: 3D card flip, progress bar, self-assessment ("know it" /
   "review"), shuffle, and a session summary that offers to retry only the cards
   you missed.
@@ -76,6 +79,7 @@ study loop fast enough that it actually gets used on a phone between classes.
 - **Manage**: edit and delete existing cards.
 
 ### Access
+
 - Single-account authentication (this is a personal tool, not a multi-tenant
   SaaS).
 - Session stored in an httpOnly JWT cookie.
@@ -89,13 +93,13 @@ This is the part of the project with the most deliberate engineering.
 
 ### Provider and model
 
-| Item | Value |
-| --- | --- |
-| Provider | [OpenCode Go](https://opencode.ai) (OpenAI-compatible) |
-| Endpoint | `https://opencode.ai/inference/go/openai/v1/chat/completions` |
-| Default model | `beam-free` (free tier) |
-| Override | `AI_MODEL` environment variable |
-| SDK | Vercel AI SDK (`ai` + `@ai-sdk/openai-compatible`) |
+| Item          | Value                                                         |
+| ------------- | ------------------------------------------------------------- |
+| Provider      | [OpenCode Go](https://opencode.ai) (OpenAI-compatible)        |
+| Endpoint      | `https://opencode.ai/inference/go/openai/v1/chat/completions` |
+| Default model | `beam-free` (free tier)                                       |
+| Override      | `AI_MODEL` environment variable                               |
+| SDK           | Vercel AI SDK (`ai` + `@ai-sdk/openai-compatible`)            |
 
 The provider is isolated in [`lib/ai.ts`](lib/ai.ts). Swapping models or moving
 to another OpenAI-compatible provider is a one-file change.
@@ -190,17 +194,17 @@ flowchart LR
 
 ## Tech stack
 
-| Layer | Technology | Why |
-| --- | --- | --- |
-| Framework | Next.js 16 (App Router) + React 19 | Full-stack in one project, server components, route handlers |
-| Language | TypeScript | End-to-end type safety |
-| Styling | Tailwind CSS v4 | Fast, consistent, mobile-first UI |
-| Database | PostgreSQL on Neon | Serverless Postgres that pairs with Vercel |
-| ORM | Prisma 7 + `@prisma/adapter-neon` | Type-safe data access with a serverless driver adapter |
-| Auth | `jose` (JWT) + `bcryptjs` | Minimal, dependency-light single-account auth |
-| AI | Vercel AI SDK + OpenCode Go | Provider-agnostic, structured output |
-| Validation | Zod | Runtime validation for every boundary |
-| Deploy | Vercel | Zero-config Next.js hosting |
+| Layer      | Technology                         | Why                                                          |
+| ---------- | ---------------------------------- | ------------------------------------------------------------ |
+| Framework  | Next.js 16 (App Router) + React 19 | Full-stack in one project, server components, route handlers |
+| Language   | TypeScript                         | End-to-end type safety                                       |
+| Styling    | Tailwind CSS v4                    | Fast, consistent, mobile-first UI                            |
+| Database   | PostgreSQL on Neon                 | Serverless Postgres that pairs with Vercel                   |
+| ORM        | Prisma 7 + `@prisma/adapter-neon`  | Type-safe data access with a serverless driver adapter       |
+| Auth       | `jose` (JWT) + `bcryptjs`          | Minimal, dependency-light single-account auth                |
+| AI         | Vercel AI SDK + OpenCode Go        | Provider-agnostic, structured output                         |
+| Validation | Zod                                | Runtime validation for every boundary                        |
+| Deploy     | Vercel                             | Zero-config Next.js hosting                                  |
 
 ---
 
@@ -248,23 +252,23 @@ reference inside the glossary.
 
 ## API
 
-| Method | Route | Purpose |
-| --- | --- | --- |
-| `POST` | `/api/auth/login` | Verify password, issue session cookie |
-| `POST` | `/api/auth/logout` | Clear session |
-| `GET` | `/api/auth/me` | Session check |
-| `POST` | `/api/words/search` | AI definition + examples |
-| `GET` | `/api/glossary` | List/search glossary entries |
-| `POST` | `/api/glossary` | Create entry |
-| `PUT` | `/api/glossary/[id]` | Update entry |
-| `DELETE` | `/api/glossary/[id]` | Delete entry |
-| `GET` | `/api/flashcards` | List cards |
-| `POST` | `/api/flashcards` | Create one card |
-| `PUT` | `/api/flashcards/[id]` | Update card |
-| `DELETE` | `/api/flashcards/[id]` | Delete card |
-| `POST` | `/api/flashcards/bulk` | Save an AI-generated batch |
-| `POST` | `/api/flashcards/generate` | Generate cards from a topic |
-| `POST` | `/api/flashcards/from-glossary/[id]` | Convert a word into a card |
+| Method   | Route                                | Purpose                               |
+| -------- | ------------------------------------ | ------------------------------------- |
+| `POST`   | `/api/auth/login`                    | Verify password, issue session cookie |
+| `POST`   | `/api/auth/logout`                   | Clear session                         |
+| `GET`    | `/api/auth/me`                       | Session check                         |
+| `POST`   | `/api/words/search`                  | AI definition + examples              |
+| `GET`    | `/api/glossary`                      | List/search glossary entries          |
+| `POST`   | `/api/glossary`                      | Create entry                          |
+| `PUT`    | `/api/glossary/[id]`                 | Update entry                          |
+| `DELETE` | `/api/glossary/[id]`                 | Delete entry                          |
+| `GET`    | `/api/flashcards`                    | List cards                            |
+| `POST`   | `/api/flashcards`                    | Create one card                       |
+| `PUT`    | `/api/flashcards/[id]`               | Update card                           |
+| `DELETE` | `/api/flashcards/[id]`               | Delete card                           |
+| `POST`   | `/api/flashcards/bulk`               | Save an AI-generated batch            |
+| `POST`   | `/api/flashcards/generate`           | Generate cards from a topic           |
+| `POST`   | `/api/flashcards/from-glossary/[id]` | Convert a word into a card            |
 
 ---
 
@@ -311,13 +315,13 @@ cp .env.example .env
 
 Fill in:
 
-| Variable | Description |
-| --- | --- |
-| `DATABASE_URL` | Neon PostgreSQL connection string |
-| `OPENCODE_API_KEY` | Personal key from the OpenCode Console |
-| `AUTH_SECRET` | Random secret (`openssl rand -base64 32`) |
-| `SEED_EMAIL` / `SEED_PASSWORD` | Credentials for the single account |
-| `AI_MODEL` | Optional model override (default `beam-free`) |
+| Variable                       | Description                                   |
+| ------------------------------ | --------------------------------------------- |
+| `DATABASE_URL`                 | Neon PostgreSQL connection string             |
+| `OPENCODE_API_KEY`             | Personal key from the OpenCode Console        |
+| `AUTH_SECRET`                  | Random secret (`openssl rand -base64 32`)     |
+| `SEED_EMAIL` / `SEED_PASSWORD` | Credentials for the single account            |
+| `AI_MODEL`                     | Optional model override (default `beam-free`) |
 
 ### 3. Create the schema and the account
 

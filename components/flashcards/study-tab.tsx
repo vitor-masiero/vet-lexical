@@ -127,9 +127,7 @@ export function StudyTab({ cards, onGoCreate }: StudyTabProps) {
   }
 
   const current = deck[index];
-  const progress = Math.round(
-    ((known.size + review.size) / deck.length) * 100,
-  );
+  const progress = Math.round(((known.size + review.size) / deck.length) * 100);
 
   return (
     <div className="mx-auto max-w-xl">

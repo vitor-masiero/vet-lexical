@@ -315,7 +315,9 @@ export default function GlossarioPage() {
             <button
               type="button"
               onClick={saveEdit}
-              disabled={savingEdit || !form.term.trim() || !form.definition.trim()}
+              disabled={
+                savingEdit || !form.term.trim() || !form.definition.trim()
+              }
               className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
             >
               {savingEdit && <LoaderIcon className="h-4 w-4 animate-spin" />}

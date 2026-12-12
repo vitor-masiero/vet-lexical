@@ -171,7 +171,10 @@ export default function BuscarPage() {
                   Significado
                 </h3>
                 <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
-                  <HighlightedText text={result.definicao} term={result.termo} />
+                  <HighlightedText
+                    text={result.definicao}
+                    term={result.termo}
+                  />
                 </p>
               </section>
 
@@ -190,7 +193,10 @@ export default function BuscarPage() {
                           {i + 1}
                         </span>
                         <span className="flex-1">
-                          <HighlightedText text={example.texto} term={result.termo} />
+                          <HighlightedText
+                            text={example.texto}
+                            term={result.termo}
+                          />
                           {example.fonte && (
                             <span className="mt-1 block text-xs font-medium text-slate-400 dark:text-slate-500">
                               Fonte: {example.fonte}

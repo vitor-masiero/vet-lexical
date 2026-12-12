@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+reports/
+.stryker-tmp/
+.workstation/
+test-results/
+playwright-report/
+app/generated/
+pnpm-lock.yaml

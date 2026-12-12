@@ -32,7 +32,9 @@ export function FlashcardView({
               {front}
             </p>
           </div>
-          <span className="text-xs text-slate-400">Toque para ver a resposta</span>
+          <span className="text-xs text-slate-400">
+            Toque para ver a resposta
+          </span>
         </div>
 
         <div className="flip-face flip-face-back flex flex-col rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50 to-rose-50 p-6 shadow-sm dark:border-rose-900/60 dark:from-rose-950/40 dark:to-rose-950/20">
