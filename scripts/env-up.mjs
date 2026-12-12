@@ -31,7 +31,7 @@ execFileSync(
   { cwd: root, env, stdio: "inherit" },
 );
 
-execFileSync("pnpm", ["exec", "prisma", "db", "push", "--accept-data-loss"], {
+execFileSync("pnpm", ["exec", "prisma", "db", "push"], {
   cwd: root,
   env,
   stdio: "inherit",
