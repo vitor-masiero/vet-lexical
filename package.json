@@ -9,7 +9,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint",
-    "typecheck": "prisma generate && tsc --noEmit",
+    "typecheck": "node -e \"const fs=require('node:fs'),cp=require('node:child_process');if(!fs.existsSync('app/generated/prisma'))cp.execFileSync('pnpm',['exec','prisma','generate'],{stdio:'inherit'});\" && tsc --noEmit",
     "test": "vitest run tests/unit",
     "test:pbt": "vitest run tests/pbt",
     "test:api": "playwright test --project=api",

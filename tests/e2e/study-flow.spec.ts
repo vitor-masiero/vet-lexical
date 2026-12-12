@@ -25,11 +25,11 @@ test("authenticated user searches term, saves to glossary, creates and studies f
     page.getByRole("button", { name: "Salvo no glossário" }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Glossário" }).click();
+  await page.getByRole("link", { name: "Glossário", exact: true }).click();
   await expect(page).toHaveURL(/\/glossario$/);
   await expect(page.getByText("Cianose").first()).toBeVisible();
 
-  await page.getByRole("link", { name: "Flashcards" }).click();
+  await page.getByRole("link", { name: "Flashcards", exact: true }).click();
   await expect(page).toHaveURL(/\/flashcards$/);
   await page.getByRole("button", { name: "Criar" }).click();
   await page
