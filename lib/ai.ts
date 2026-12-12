@@ -1,6 +1,15 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText } from "ai";
-import { z } from "zod";
+import {
+  parseGeneratedFlashcards,
+  parseWordDefinition,
+  wordDefinitionSchema,
+  type GeneratedFlashcard,
+  type WordDefinition,
+} from "@/lib/ai-parser";
+
+export { wordDefinitionSchema };
+export type { GeneratedFlashcard, WordDefinition };
 
 // ---------------------------------------------------------------------------
 // Cliente da IA (opencode Go) — isolado aqui para facilitar troca de provedor.
@@ -18,69 +27,6 @@ const opencodeGo = createOpenAICompatible({
 
 // Modelo gratuito da assinatura opencode Go. Pode ser sobrescrito via AI_MODEL.
 const model = opencodeGo(process.env.AI_MODEL ?? "beam-free");
-
-// ---------------------------------------------------------------------------
-// Schemas de saída
-// ---------------------------------------------------------------------------
-
-const wordExampleSchema = z.union([
-  // Aceita string simples (ex.: modelo ignorou o formato) e normaliza.
-  z.string().transform((texto) => ({ texto, fonte: "" })),
-  z.object({ texto: z.string(), fonte: z.string().default("") }),
-]);
-
-export const wordDefinitionSchema = z.object({
-  termo: z.string().default(""),
-  definicao: z.string(),
-  exemplos: z.array(wordExampleSchema).default([]),
-  sinonimos: z.array(z.string()).default([]),
-  observacao: z.string().optional().default(""),
-});
-
-export type WordDefinition = z.infer<typeof wordDefinitionSchema>;
-
-const flashcardSchema = z.object({
-  frente: z.string(),
-  verso: z.string(),
-});
-
-const flashcardsSchema = z.array(flashcardSchema);
-
-// ---------------------------------------------------------------------------
-// Helpers de parsing tolerante a markdown / texto ao redor
-// ---------------------------------------------------------------------------
-
-function stripCodeFences(text: string): string {
-  return text
-    .replace(/```(?:json)?\s*/gi, "")
-    .replace(/```/g, "")
-    .trim();
-}
-
-function extractJson(text: string): string {
-  const cleaned = stripCodeFences(text);
-
-  if (cleaned.startsWith("{") || cleaned.startsWith("[")) {
-    const closing = cleaned.startsWith("{") ? "}" : "]";
-    const end = cleaned.lastIndexOf(closing);
-    return end !== -1 ? cleaned.slice(0, end + 1) : cleaned;
-  }
-
-  const firstObject = cleaned.indexOf("{");
-  const firstArray = cleaned.indexOf("[");
-
-  if (firstArray !== -1 && (firstObject === -1 || firstArray < firstObject)) {
-    const end = cleaned.lastIndexOf("]");
-    if (end > firstArray) return cleaned.slice(firstArray, end + 1);
-  }
-
-  if (firstObject !== -1) {
-    const end = cleaned.lastIndexOf("}");
-    if (end > firstObject) return cleaned.slice(firstObject, end + 1);
-  }
-
-  return cleaned;
-}
 
 function sessionId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -114,6 +60,22 @@ REGRAS:
 - Se o termo não for da área veterinária, defina-o normalmente no contexto de ciências da saúde e use fontes da área da saúde quando possível.`;
 
 export async function searchWord(term: string): Promise<WordDefinition> {
+  if (process.env.VET_LEXICAL_AI_MOCK === "true") {
+    const clean = term.trim();
+    return {
+      termo: clean,
+      definicao: `Definição veterinária determinística para ${clean}.`,
+      exemplos: [
+        {
+          texto: `Avaliação clínica inicial considerando ${clean} em pequenos animais.`,
+          fonte: "Merck Veterinary Manual (Mock)",
+        },
+      ],
+      sinonimos: [`termo ${clean.toLowerCase()}`],
+      observacao: "Resposta determinística de ambiente de teste.",
+    };
+  }
+
   const prompt = `Defina o termo: "${term}"`;
 
   const { text } = await generateText({
@@ -130,23 +92,7 @@ export async function searchWord(term: string): Promise<WordDefinition> {
     throw new Error("A IA não retornou uma resposta.");
   }
 
-  try {
-    const parsed = JSON.parse(extractJson(text));
-    const result = wordDefinitionSchema.parse(parsed);
-    return {
-      ...result,
-      termo: result.termo.trim() || term.trim(),
-    };
-  } catch {
-    // Fallback: usa o texto bruto como definição para não quebrar a UX.
-    return {
-      termo: term.trim(),
-      definicao: stripCodeFences(text),
-      exemplos: [],
-      sinonimos: [],
-      observacao: "",
-    };
-  }
+  return parseWordDefinition(text, term);
 }
 
 // ---------------------------------------------------------------------------
@@ -165,15 +111,18 @@ REGRAS:
 - Cada card deve ter um único conceito claro na frente e a resposta no verso.
 - Foque em termos, definições e conceitos importantes.`;
 
-export interface GeneratedFlashcard {
-  front: string;
-  back: string;
-}
-
 export async function generateFlashcards(
   context: string,
   count = 8,
 ): Promise<GeneratedFlashcard[]> {
+  if (process.env.VET_LEXICAL_AI_MOCK === "true") {
+    const total = Math.max(1, Math.min(count, 20));
+    return Array.from({ length: total }, (_, index) => ({
+      front: `Conceito ${index + 1}: ${context.trim().slice(0, 40)}`,
+      back: `Resumo clínico determinístico ${index + 1}.`,
+    }));
+  }
+
   const prompt = `Crie ${count} flashcards sobre o seguinte contexto/assunto:\n\n${context}`;
 
   const { text } = await generateText({
@@ -187,16 +136,7 @@ export async function generateFlashcards(
   });
 
   try {
-    const parsed = JSON.parse(extractJson(text));
-    const rawArray = Array.isArray(parsed)
-      ? parsed
-      : (parsed?.cards ?? parsed?.flashcards);
-
-    const cards = flashcardsSchema.parse(rawArray);
-    return cards.map((c) => ({
-      front: c.frente.trim(),
-      back: c.verso.trim(),
-    }));
+    return parseGeneratedFlashcards(text);
   } catch {
     throw new Error(
       "Não foi possível gerar os flashcards. Tente reformular o assunto.",

@@ -1,16 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserId } from "@/lib/auth";
-import { z } from "zod";
+import { FlashcardCreateSchema } from "@/lib/contracts";
 
 export const dynamic = "force-dynamic";
-
-const createSchema = z.object({
-  front: z.string().trim().min(1).max(1000),
-  back: z.string().trim().min(1).max(2000),
-  source: z.enum(["manual", "glossary", "ai"]).optional().default("manual"),
-  glossaryEntryId: z.string().optional(),
-});
 
 export async function GET() {
   const userId = await getUserId();
@@ -38,7 +31,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Corpo inválido." }, { status: 400 });
   }
 
-  const parsed = createSchema.safeParse(body);
+  const parsed = FlashcardCreateSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Frente e verso são obrigatórios." },

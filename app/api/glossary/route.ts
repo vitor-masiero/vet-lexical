@@ -1,17 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserId } from "@/lib/auth";
-import { z } from "zod";
+import { GlossaryCreateSchema } from "@/lib/contracts";
 
 export const dynamic = "force-dynamic";
-
-const glossarySchema = z.object({
-  term: z.string().trim().min(1).max(200),
-  definition: z.string().trim().min(1),
-  examples: z.array(z.string()).default([]),
-  synonyms: z.array(z.string()).default([]),
-  note: z.string().trim().optional().default(""),
-});
 
 export async function GET(request: Request) {
   const userId = await getUserId();
@@ -50,7 +42,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Corpo inválido." }, { status: 400 });
   }
 
-  const parsed = glossarySchema.safeParse(body);
+  const parsed = GlossaryCreateSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Termo e definição são obrigatórios." },
