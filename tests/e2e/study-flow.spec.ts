@@ -31,7 +31,7 @@ test("authenticated user searches term, saves to glossary, creates and studies f
 
   await page.getByRole("link", { name: "Flashcards", exact: true }).click();
   await expect(page).toHaveURL(/\/flashcards$/);
-  await page.getByRole("button", { name: "Criar" }).click();
+  await page.getByRole("tab", { name: "Criar", exact: true }).click();
   await page
     .getByPlaceholder("Frente — pergunta, frase ou palavra")
     .fill("O que é cianose?");
@@ -39,8 +39,9 @@ test("authenticated user searches term, saves to glossary, creates and studies f
     .getByPlaceholder("Verso — resposta")
     .fill("Coloração azulada das mucosas.");
   await page.getByRole("button", { name: "Adicionar card" }).click();
+  await expect(page.getByText("Flashcard criado!")).toBeVisible();
 
-  await page.getByRole("button", { name: "Estudar" }).click();
+  await page.getByRole("tab", { name: "Estudar", exact: true }).click();
   await expect(page.getByText("O que é cianose?")).toBeVisible();
   await page.getByRole("button", { name: "Ver a resposta" }).click();
   await expect(page.getByText("Coloração azulada das mucosas.")).toBeVisible();
