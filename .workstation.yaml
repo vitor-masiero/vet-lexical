@@ -1,0 +1,57 @@
+schemaVersion: 1
+project:
+  id: vet-lexical
+  profiles:
+    - node
+    - web
+    - api
+commands:
+  install: pnpm install --frozen-lockfile
+  format: pnpm format:check
+  lint: pnpm lint
+  typecheck: pnpm typecheck
+  unit: pnpm test
+  build: pnpm build
+  api: pnpm test:api
+  contract: pnpm test:contract
+  pbt: pnpm test:pbt
+  e2e: pnpm test:e2e
+  mutation: pnpm test:mutation
+checks:
+  pre-push:
+    - api
+    - contract
+    - pbt
+  pr:
+    - api
+    - contract
+    - pbt
+    - e2e
+  release:
+    - contract
+    - pbt
+    - mutation
+environment:
+  startup: pnpm env:up
+  readiness: node scripts/wait-for-ready.mjs
+  reset: pnpm db:reset
+  teardown: pnpm env:down
+dast:
+  baselinePlan: tests/security/zap-baseline.yaml
+  activePlan: tests/security/zap-active.yaml
+  startup: pnpm env:up
+  readiness: node scripts/wait-for-ready.mjs
+  teardown: pnpm env:down
+trello:
+  cardRequired: true
+  boardId: 69bee8d4bfa10432f038654f
+  baseBranch: main
+  lists:
+    analyse: Analyse
+    techPlan: Tech Plan
+    develop: Develop!
+    prOpen: PR aberto
+    done: Done
+  runner:
+    harness: agy
+    worktree: true

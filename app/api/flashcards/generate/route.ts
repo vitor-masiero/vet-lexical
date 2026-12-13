@@ -32,7 +32,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    const cards = await generateFlashcards(parsed.data.context, parsed.data.count);
+    const cards = await generateFlashcards(
+      parsed.data.context,
+      parsed.data.count,
+    );
     return NextResponse.json({ cards });
   } catch (error) {
     console.error("Erro ao gerar flashcards:", error);

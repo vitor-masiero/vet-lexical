@@ -4,6 +4,7 @@ export interface GlossaryEntry {
   definition: string;
   examples: string[];
   synonyms: string[];
+  tags: string[];
   note: string | null;
   createdAt: string;
   updatedAt: string;
@@ -14,8 +15,23 @@ export interface Flashcard {
   front: string;
   back: string;
   source: "manual" | "glossary" | "ai" | string;
+  tags: string[];
+  easeFactor: number;
+  intervalDays: number;
+  repetitions: number;
+  nextReviewAt: string;
+  lastReviewedAt: string | null;
   glossaryEntryId: string | null;
   createdAt: string;
+}
+
+export interface StudyStats {
+  dueCount: number;
+  masteredCount: number;
+  totalCards: number;
+  reviewedToday: number;
+  dailyGoal: number;
+  streakDays: number;
 }
 
 export interface WordExample {
@@ -29,6 +45,7 @@ export interface WordDefinition {
   exemplos: WordExample[];
   sinonimos: string[];
   observacao: string;
+  tagsSugeridas?: string[];
 }
 
 export interface GeneratedCard {

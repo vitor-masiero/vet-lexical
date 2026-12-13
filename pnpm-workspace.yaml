@@ -1,8 +1,15 @@
 allowBuilds:
-  '@prisma/engines': true
-  '@prisma/client': true
+  "@prisma/engines": true
+  "@prisma/client": true
   prisma: true
   esbuild: true
   workerd: true
   sharp: false
   unrs-resolver: false
+
+verifyDepsBeforeRun: false
+
+overrides:
+  cross-spawn: "^7.1.1"
+  effect: "^3.22.1"
+  lodash: "^4.18.0"

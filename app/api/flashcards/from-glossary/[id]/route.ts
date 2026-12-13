@@ -17,7 +17,10 @@ export async function POST(
 
   const entry = await prisma.glossaryEntry.findUnique({ where: { id } });
   if (!entry) {
-    return NextResponse.json({ error: "Nota não encontrada." }, { status: 404 });
+    return NextResponse.json(
+      { error: "Nota não encontrada." },
+      { status: 404 },
+    );
   }
 
   // Evita duplicar um card já gerado a partir desta palavra.
@@ -33,6 +36,7 @@ export async function POST(
       front: entry.term,
       back: entry.definition,
       source: "glossary",
+      tags: entry.tags,
       glossaryEntryId: entry.id,
     },
   });

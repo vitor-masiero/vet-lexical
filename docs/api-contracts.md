@@ -1,0 +1,20 @@
+# Contratos de API — VetLéxico (`vet-lexical`)
+
+Todas as rotas protegidas exigem sessão autenticada via cookie `httpOnly` (`401 { error }` quando ausente) e retornam `400 { error }` ou `404 { error }` conforme `ErrorResponseSchema` em [`lib/contracts.ts`](../lib/contracts.ts).
+
+| Método(s)       | Rota                                 | Autenticação | Descrição / Contrato                                                                                                                                              |
+| --------------- | ------------------------------------ | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`           | `/api/health`                        | Pública      | Retorna `{ status: "ok" }` (`HealthResponseSchema`).                                                                                                              |
+| `POST`          | `/api/auth/login`                    | Pública      | Valida email/senha e grava cookie JWT `httpOnly`.                                                                                                                 |
+| `POST`          | `/api/auth/logout`                   | Pública      | Limpa o cookie de sessão.                                                                                                                                         |
+| `GET`           | `/api/auth/me`                       | Protegida    | Retorna dados básicos do usuário autenticado.                                                                                                                     |
+| `POST`          | `/api/words/search`                  | Protegida    | Busca definição veterinária com IA (`WordSearchResponseSchema`), incluindo `tagsSugeridas`.                                                                       |
+| `GET`, `POST`   | `/api/glossary`                      | Protegida    | Lista (suporta `?q=` e `?tag=`) e cria entradas (`GlossaryCreateSchema` → `GlossaryEntryResponseSchema`).                                                         |
+| `PUT`, `DELETE` | `/api/glossary/[id]`                 | Protegida    | Atualiza ou remove entrada do glossário (`GlossaryEntryResponseSchema` / `{ ok: true }`).                                                                         |
+| `GET`, `POST`   | `/api/flashcards`                    | Protegida    | Lista (suporta `?due=true` e `?tag=`) e cria flashcards (`FlashcardCreateSchema` → `FlashcardResponseSchema`).                                                    |
+| `PUT`, `DELETE` | `/api/flashcards/[id]`               | Protegida    | Atualiza frente/verso/tags ou remove flashcard.                                                                                                                   |
+| `POST`          | `/api/flashcards/bulk`               | Protegida    | Cria múltiplos flashcards em transação.                                                                                                                           |
+| `POST`          | `/api/flashcards/from-glossary/[id]` | Protegida    | Converte entrada do glossário em flashcard (idempotente), herdando `tags`.                                                                                        |
+| `POST`          | `/api/flashcards/generate`           | Protegida    | Gera sugestões de flashcards via IA a partir de um contexto.                                                                                                      |
+| `POST`          | `/api/flashcards/[id]/review`        | Protegida    | Registra revisão SRS (`FlashcardReviewSchema`: `{ known: boolean }`), atualiza `nextReviewAt`/`intervalDays`/`repetitions`/`easeFactor` e grava `StudyReviewLog`. |
+| `GET`           | `/api/flashcards/stats`              | Protegida    | Retorna métricas de progresso (`StudyStatsResponseSchema`: `dueCount`, `masteredCount`, `totalCards`, `reviewedToday`, `dailyGoal`, `streakDays`).                |

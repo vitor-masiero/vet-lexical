@@ -2,11 +2,22 @@ import "dotenv/config";
 import { hash } from "bcryptjs";
 import { PrismaClient } from "../app/generated/prisma/client";
 import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 
-const adapter = new PrismaNeon({
-  connectionString: process.env.DATABASE_URL!,
-});
-const prisma = new PrismaClient({ adapter });
+const connectionString = process.env.DATABASE_URL!;
+const isLocal =
+  (connectionString.includes("127.0.0.1") ||
+    connectionString.includes("localhost")) &&
+  !connectionString.includes("neon.tech");
+
+const prisma = isLocal
+  ? new PrismaClient({
+      adapter: new PrismaPg(new Pool({ connectionString })),
+    })
+  : new PrismaClient({
+      adapter: new PrismaNeon({ connectionString }),
+    });
 
 async function main() {
   const email = process.env.SEED_EMAIL;

@@ -2,12 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useToast } from "@/components/toast";
-import {
-  LoaderIcon,
-  PlusIcon,
-  SparklesIcon,
-  XIcon,
-} from "@/components/icons";
+import { LoaderIcon, PlusIcon, SparklesIcon, XIcon } from "@/components/icons";
 import { apiFetch } from "@/lib/client-api";
 import type { Flashcard, GeneratedCard } from "@/lib/types";
 
@@ -214,10 +209,7 @@ export function CreateTab({ onCreated }: CreateTabProps) {
         {generating && (
           <div className="mt-4 space-y-2">
             {[0, 1, 2].map((i) => (
-              <div
-                key={i}
-                className="skeleton h-16 w-full rounded-xl"
-              />
+              <div key={i} className="skeleton h-16 w-full rounded-xl" />
             ))}
           </div>
         )}

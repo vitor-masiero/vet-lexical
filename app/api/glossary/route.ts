@@ -1,17 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserId } from "@/lib/auth";
-import { z } from "zod";
+import { GlossaryCreateSchema } from "@/lib/contracts";
+import { normalizeTags } from "@/lib/srs";
 
 export const dynamic = "force-dynamic";
-
-const glossarySchema = z.object({
-  term: z.string().trim().min(1).max(200),
-  definition: z.string().trim().min(1),
-  examples: z.array(z.string()).default([]),
-  synonyms: z.array(z.string()).default([]),
-  note: z.string().trim().optional().default(""),
-});
 
 export async function GET(request: Request) {
   const userId = await getUserId();
@@ -21,16 +14,20 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const q = searchParams.get("q")?.trim() ?? "";
+  const tag = searchParams.get("tag")?.trim() ?? "";
 
   const entries = await prisma.glossaryEntry.findMany({
-    where: q
-      ? {
-          OR: [
-            { term: { contains: q, mode: "insensitive" } },
-            { definition: { contains: q, mode: "insensitive" } },
-          ],
-        }
-      : undefined,
+    where: {
+      ...(q
+        ? {
+            OR: [
+              { term: { contains: q, mode: "insensitive" } },
+              { definition: { contains: q, mode: "insensitive" } },
+            ],
+          }
+        : {}),
+      ...(tag ? { tags: { has: tag } } : {}),
+    },
     orderBy: { createdAt: "desc" },
   });
 
@@ -50,7 +47,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Corpo inválido." }, { status: 400 });
   }
 
-  const parsed = glossarySchema.safeParse(body);
+  const parsed = GlossaryCreateSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Termo e definição são obrigatórios." },
@@ -64,6 +61,7 @@ export async function POST(request: Request) {
       definition: parsed.data.definition,
       examples: parsed.data.examples,
       synonyms: parsed.data.synonyms,
+      tags: normalizeTags(parsed.data.tags),
       note: parsed.data.note || null,
     },
   });

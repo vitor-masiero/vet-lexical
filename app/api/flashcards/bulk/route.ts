@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { getUserId } from "@/lib/auth";
 import { z } from "zod";
 
+import { normalizeTags } from "@/lib/srs";
+
 export const dynamic = "force-dynamic";
 
 const bulkSchema = z.object({
@@ -12,6 +14,7 @@ const bulkSchema = z.object({
         front: z.string().trim().min(1).max(1000),
         back: z.string().trim().min(1).max(2000),
         source: z.enum(["manual", "glossary", "ai"]).optional().default("ai"),
+        tags: z.array(z.string().trim().min(1).max(40)).optional().default([]),
       }),
     )
     .min(1)
@@ -42,7 +45,12 @@ export async function POST(request: Request) {
   const created = await prisma.$transaction(
     parsed.data.cards.map((c) =>
       prisma.flashcard.create({
-        data: { front: c.front, back: c.back, source: c.source },
+        data: {
+          front: c.front,
+          back: c.back,
+          source: c.source,
+          tags: normalizeTags(c.tags),
+        },
       }),
     ),
   );

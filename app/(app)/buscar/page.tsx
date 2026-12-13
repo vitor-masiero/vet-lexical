@@ -21,6 +21,8 @@ export default function BuscarPage() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [customTag, setCustomTag] = useState("");
 
   async function search(value: string) {
     const query = value.trim();
@@ -30,6 +32,8 @@ export default function BuscarPage() {
     setError(null);
     setResult(null);
     setSaved(false);
+    setSelectedTags([]);
+    setCustomTag("");
 
     try {
       const data = await apiFetch<WordDefinition>("/api/words/search", {
@@ -37,6 +41,7 @@ export default function BuscarPage() {
         body: JSON.stringify({ term: query }),
       });
       setResult(data);
+      setSelectedTags(data.tagsSugeridas ?? []);
     } catch (err) {
       setError(
         err instanceof Error
@@ -66,6 +71,7 @@ export default function BuscarPage() {
             e.fonte ? `${e.texto} — ${e.fonte}` : e.texto,
           ),
           synonyms: result.sinonimos,
+          tags: selectedTags,
           note: result.observacao,
         }),
       });
@@ -171,7 +177,10 @@ export default function BuscarPage() {
                   Significado
                 </h3>
                 <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
-                  <HighlightedText text={result.definicao} term={result.termo} />
+                  <HighlightedText
+                    text={result.definicao}
+                    term={result.termo}
+                  />
                 </p>
               </section>
 
@@ -190,7 +199,10 @@ export default function BuscarPage() {
                           {i + 1}
                         </span>
                         <span className="flex-1">
-                          <HighlightedText text={example.texto} term={result.termo} />
+                          <HighlightedText
+                            text={example.texto}
+                            term={result.termo}
+                          />
                           {example.fonte && (
                             <span className="mt-1 block text-xs font-medium text-slate-400 dark:text-slate-500">
                               Fonte: {example.fonte}
@@ -227,6 +239,53 @@ export default function BuscarPage() {
                   {result.observacao}
                 </section>
               )}
+
+              <section>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  Disciplinas / Tags
+                </h3>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {selectedTags.map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      disabled={saved}
+                      onClick={() =>
+                        setSelectedTags((prev) => prev.filter((t) => t !== tag))
+                      }
+                      title={saved ? undefined : "Clique para remover"}
+                      className="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-75 dark:bg-rose-950/50 dark:text-rose-300"
+                    >
+                      {tag} {!saved && "×"}
+                    </button>
+                  ))}
+                  {!saved && (
+                    <div className="flex items-center gap-1">
+                      <input
+                        value={customTag}
+                        onChange={(e) => setCustomTag(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            const clean = customTag.trim();
+                            if (
+                              clean &&
+                              !selectedTags.some(
+                                (t) => t.toLowerCase() === clean.toLowerCase(),
+                              )
+                            ) {
+                              setSelectedTags((prev) => [...prev, clean]);
+                            }
+                            setCustomTag("");
+                          }
+                        }}
+                        placeholder="+ Adicionar tag"
+                        className="w-28 rounded-full border border-dashed border-slate-300 bg-transparent px-2.5 py-1 text-xs text-slate-700 outline-none focus:border-rose-400 dark:border-slate-700 dark:text-slate-300"
+                      />
+                    </div>
+                  )}
+                </div>
+              </section>
             </div>
 
             <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-6 py-4 dark:border-slate-800">

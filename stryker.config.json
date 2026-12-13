@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "pnpm test"
+  },
+  "mutate": ["lib/contracts.ts", "lib/ai-parser.ts"],
+  "ignorePatterns": [
+    ".workstation",
+    "reports",
+    ".stryker-tmp",
+    ".next",
+    "playwright-report",
+    "test-results"
+  ],
+  "reporters": ["json", "html", "clear-text", "progress"],
+  "jsonReporter": {
+    "fileName": "reports/mutation/mutation.json"
+  },
+  "htmlReporter": {
+    "fileName": "reports/mutation/index.html"
+  },
+  "thresholds": {
+    "high": 85,
+    "low": 75,
+    "break": 60
+  },
+  "incremental": true,
+  "incrementalFile": "reports/mutation/stryker-incremental.json"
+}

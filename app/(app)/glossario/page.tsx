@@ -21,6 +21,7 @@ interface EditForm {
   definition: string;
   examplesText: string;
   synonymsText: string;
+  tagsText: string;
   note: string;
 }
 
@@ -29,6 +30,7 @@ const EMPTY_FORM: EditForm = {
   definition: "",
   examplesText: "",
   synonymsText: "",
+  tagsText: "",
   note: "",
 };
 
@@ -37,6 +39,7 @@ export default function GlossarioPage() {
   const [entries, setEntries] = useState<GlossaryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
+  const [selectedTag, setSelectedTag] = useState<string>("");
 
   const [editing, setEditing] = useState<GlossaryEntry | null>(null);
   const [form, setForm] = useState<EditForm>(EMPTY_FORM);
@@ -72,15 +75,32 @@ export default function GlossarioPage() {
     };
   }, [show]);
 
+  const allTags = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const entry of entries) {
+      for (const tag of entry.tags ?? []) {
+        const key = tag.toLowerCase();
+        if (!map.has(key)) map.set(key, tag);
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  }, [entries]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return entries;
-    return entries.filter(
-      (e) =>
+    return entries.filter((e) => {
+      const matchesQuery =
+        !q ||
         e.term.toLowerCase().includes(q) ||
-        e.definition.toLowerCase().includes(q),
-    );
-  }, [entries, query]);
+        e.definition.toLowerCase().includes(q);
+      const matchesTag =
+        !selectedTag ||
+        (e.tags ?? []).some(
+          (t) => t.toLowerCase() === selectedTag.toLowerCase(),
+        );
+      return matchesQuery && matchesTag;
+    });
+  }, [entries, query, selectedTag]);
 
   function openEdit(entry: GlossaryEntry) {
     setEditing(entry);
@@ -89,6 +109,7 @@ export default function GlossarioPage() {
       definition: entry.definition,
       examplesText: entry.examples.join("\n"),
       synonymsText: entry.synonyms.join(", "),
+      tagsText: (entry.tags ?? []).join(", "),
       note: entry.note ?? "",
     });
   }
@@ -109,6 +130,10 @@ export default function GlossarioPage() {
               .map((s) => s.trim())
               .filter(Boolean),
             synonyms: form.synonymsText
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean),
+            tags: form.tagsText
               .split(",")
               .map((s) => s.trim())
               .filter(Boolean),
@@ -198,6 +223,38 @@ export default function GlossarioPage() {
         </div>
       </div>
 
+      {allTags.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSelectedTag("")}
+            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+              selectedTag === ""
+                ? "bg-rose-600 text-white"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+            }`}
+          >
+            Todas
+          </button>
+          {allTags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              onClick={() =>
+                setSelectedTag((prev) => (prev === tag ? "" : tag))
+              }
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                selectedTag === tag
+                  ? "bg-rose-600 text-white"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+              }`}
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
+      )}
+
       {loading ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => (
@@ -253,8 +310,16 @@ export default function GlossarioPage() {
                   {entry.definition}
                 </p>
 
-                {entry.synonyms.length > 0 && (
+                {(entry.tags?.length > 0 || entry.synonyms.length > 0) && (
                   <div className="mt-2 flex flex-wrap gap-1.5">
+                    {(entry.tags ?? []).map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                      >
+                        {tag}
+                      </span>
+                    ))}
                     {entry.synonyms.slice(0, 4).map((syn) => (
                       <span
                         key={syn}
@@ -315,7 +380,9 @@ export default function GlossarioPage() {
             <button
               type="button"
               onClick={saveEdit}
-              disabled={savingEdit || !form.term.trim() || !form.definition.trim()}
+              disabled={
+                savingEdit || !form.term.trim() || !form.definition.trim()
+              }
               className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
             >
               {savingEdit && <LoaderIcon className="h-4 w-4 animate-spin" />}
@@ -358,6 +425,16 @@ export default function GlossarioPage() {
               onChange={(e) =>
                 setForm((f) => ({ ...f, synonymsText: e.target.value }))
               }
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            />
+          </Field>
+          <Field label="Disciplinas / Tags (separadas por vírgula)">
+            <input
+              value={form.tagsText}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, tagsText: e.target.value }))
+              }
+              placeholder="Ex.: Semiologia, Pequenos Animais"
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </Field>

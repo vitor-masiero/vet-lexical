@@ -1,0 +1,6 @@
+.workstation/
+.next/
+.stryker-tmp/
+node_modules/
+reports/
+app/generated/
