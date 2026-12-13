@@ -3,11 +3,14 @@ import { prisma } from "@/lib/prisma";
 import { getUserId } from "@/lib/auth";
 import { z } from "zod";
 
+import { normalizeTags } from "@/lib/srs";
+
 export const dynamic = "force-dynamic";
 
 const updateSchema = z.object({
   front: z.string().trim().min(1).max(1000),
   back: z.string().trim().min(1).max(2000),
+  tags: z.array(z.string().trim().min(1).max(40)).optional(),
 });
 
 export async function PUT(
@@ -46,7 +49,13 @@ export async function PUT(
 
   const card = await prisma.flashcard.update({
     where: { id },
-    data: { front: parsed.data.front, back: parsed.data.back },
+    data: {
+      front: parsed.data.front,
+      back: parsed.data.back,
+      ...(parsed.data.tags !== undefined
+        ? { tags: normalizeTags(parsed.data.tags) }
+        : {}),
+    },
   });
 
   return NextResponse.json(card);

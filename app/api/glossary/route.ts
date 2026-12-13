@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserId } from "@/lib/auth";
 import { GlossaryCreateSchema } from "@/lib/contracts";
+import { normalizeTags } from "@/lib/srs";
 
 export const dynamic = "force-dynamic";
 
@@ -13,16 +14,20 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const q = searchParams.get("q")?.trim() ?? "";
+  const tag = searchParams.get("tag")?.trim() ?? "";
 
   const entries = await prisma.glossaryEntry.findMany({
-    where: q
-      ? {
-          OR: [
-            { term: { contains: q, mode: "insensitive" } },
-            { definition: { contains: q, mode: "insensitive" } },
-          ],
-        }
-      : undefined,
+    where: {
+      ...(q
+        ? {
+            OR: [
+              { term: { contains: q, mode: "insensitive" } },
+              { definition: { contains: q, mode: "insensitive" } },
+            ],
+          }
+        : {}),
+      ...(tag ? { tags: { has: tag } } : {}),
+    },
     orderBy: { createdAt: "desc" },
   });
 
@@ -56,6 +61,7 @@ export async function POST(request: Request) {
       definition: parsed.data.definition,
       examples: parsed.data.examples,
       synonyms: parsed.data.synonyms,
+      tags: normalizeTags(parsed.data.tags),
       note: parsed.data.note || null,
     },
   });

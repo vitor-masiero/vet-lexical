@@ -19,11 +19,14 @@ commands:
   mutation: pnpm test:mutation
 checks:
   pre-push:
+    - api
     - contract
     - pbt
   pr:
+    - api
     - contract
     - pbt
+    - e2e
   release:
     - contract
     - pbt
@@ -39,3 +42,16 @@ dast:
   startup: pnpm env:up
   readiness: node scripts/wait-for-ready.mjs
   teardown: pnpm env:down
+trello:
+  cardRequired: true
+  boardId: 69bee8d4bfa10432f038654f
+  baseBranch: main
+  lists:
+    analyse: Analyse
+    techPlan: Tech Plan
+    develop: Develop!
+    prOpen: PR aberto
+    done: Done
+  runner:
+    harness: agy
+    worktree: true

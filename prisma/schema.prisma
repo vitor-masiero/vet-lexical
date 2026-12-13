@@ -22,6 +22,7 @@ model GlossaryEntry {
   definition String
   examples   String[]
   synonyms   String[]
+  tags       String[]     @default([])
   note       String?
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
@@ -31,13 +32,33 @@ model GlossaryEntry {
 }
 
 model Flashcard {
-  id              String         @id @default(cuid())
+  id              String           @id @default(cuid())
   front           String
   back            String
-  source          String         @default("manual") // manual | glossary | ai
+  source          String           @default("manual") // manual | glossary | ai
+  tags            String[]         @default([])
+  easeFactor      Float            @default(2.5)
+  intervalDays    Int              @default(0)
+  repetitions     Int              @default(0)
+  nextReviewAt    DateTime         @default(now())
+  lastReviewedAt  DateTime?
   glossaryEntryId String?
-  glossaryEntry   GlossaryEntry? @relation(fields: [glossaryEntryId], references: [id], onDelete: SetNull)
-  createdAt       DateTime       @default(now())
+  glossaryEntry   GlossaryEntry?   @relation(fields: [glossaryEntryId], references: [id], onDelete: SetNull)
+  reviewLogs      StudyReviewLog[]
+  createdAt       DateTime         @default(now())
 
   @@index([createdAt])
+  @@index([nextReviewAt])
+}
+
+model StudyReviewLog {
+  id           String    @id @default(cuid())
+  flashcardId  String
+  flashcard    Flashcard @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+  known        Boolean
+  intervalDays Int
+  reviewedAt   DateTime  @default(now())
+
+  @@index([reviewedAt])
+  @@index([flashcardId])
 }

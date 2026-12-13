@@ -11,6 +11,7 @@ export const wordDefinitionSchema = z.object({
   exemplos: z.array(wordExampleSchema).default([]),
   sinonimos: z.array(z.string()).default([]),
   observacao: z.string().optional().default(""),
+  tagsSugeridas: z.array(z.string()).optional().default([]),
 });
 
 export type WordDefinition = z.infer<typeof wordDefinitionSchema>;
@@ -77,6 +78,7 @@ export function parseWordDefinition(
       exemplos: [],
       sinonimos: [],
       observacao: "",
+      tagsSugeridas: [],
     };
   }
 }

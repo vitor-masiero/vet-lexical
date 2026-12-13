@@ -4,6 +4,7 @@ import {
   FlashcardResponseSchema,
   GlossaryEntryResponseSchema,
   HealthResponseSchema,
+  StudyStatsResponseSchema,
   WordSearchResponseSchema,
 } from "../../lib/contracts";
 
@@ -28,6 +29,11 @@ test("protected endpoints reject unauthenticated requests with 401 error contrac
     () => request.get("/api/glossary"),
     () => request.post("/api/glossary", { data: {} }),
     () => request.get("/api/flashcards"),
+    () => request.get("/api/flashcards/stats"),
+    () =>
+      request.post("/api/flashcards/non-existent-id/review", {
+        data: { known: true },
+      }),
     () => request.post("/api/words/search", { data: { term: "cianose" } }),
   ]) {
     const res = await call();
@@ -59,6 +65,9 @@ test("auth, glossary, AI word search, and flashcard routes obey 2xx and 4xx cont
     data: { email: SEED_EMAIL, password: SEED_PASSWORD },
   });
   expect(login.status()).toBe(200);
+
+  const me = await request.get("/api/auth/me");
+  expect(me.status()).toBe(200);
 
   // Word search contract (mocked deterministically in test env)
   const searchBad = await request.post("/api/words/search", {
@@ -106,12 +115,52 @@ test("auth, glossary, AI word search, and flashcard routes obey 2xx and 4xx cont
     ErrorResponseSchema.safeParse(await missingGlossary.json()).success,
   ).toBe(true);
 
-  // Flashcards from glossary + generate + bulk + delete contracts
+  // Flashcards from glossary + review (SRS) + stats + bulk + generate + delete contracts
   const fromGlossary = await request.post(
     `/api/flashcards/from-glossary/${glossaryJson.id}`,
   );
   expect(fromGlossary.status()).toBe(201);
   const card = FlashcardResponseSchema.parse(await fromGlossary.json());
+
+  const badReview = await request.post(`/api/flashcards/${card.id}/review`, {
+    data: { known: "yes" },
+  });
+  expect(badReview.status()).toBe(400);
+  expect(ErrorResponseSchema.safeParse(await badReview.json()).success).toBe(
+    true,
+  );
+
+  const reviewOk = await request.post(`/api/flashcards/${card.id}/review`, {
+    data: { known: true },
+  });
+  expect(reviewOk.status()).toBe(200);
+  const reviewedCard = FlashcardResponseSchema.parse(await reviewOk.json());
+  expect(reviewedCard.repetitions).toBe(1);
+  expect(reviewedCard.intervalDays).toBe(1);
+
+  const statsRes = await request.get("/api/flashcards/stats");
+  expect(statsRes.status()).toBe(200);
+  expect(
+    StudyStatsResponseSchema.safeParse(await statsRes.json()).success,
+  ).toBe(true);
+
+  const genRes = await request.post("/api/flashcards/generate", {
+    data: { context: "Semiologia veterinária básica", count: 2 },
+  });
+  expect(genRes.status()).toBe(200);
+
+  const bulkRes = await request.post("/api/flashcards/bulk", {
+    data: {
+      cards: [
+        { front: "Pergunta bulk", back: "Resposta bulk", tags: ["Semiologia"] },
+      ],
+    },
+  });
+  expect(bulkRes.status()).toBe(201);
+  const bulkCards = (await bulkRes.json()) as Array<{ id: string }>;
+  for (const b of bulkCards) {
+    await request.delete(`/api/flashcards/${b.id}`);
+  }
 
   const delCard = await request.delete(`/api/flashcards/${card.id}`);
   expect(delCard.status()).toBe(200);
@@ -121,4 +170,7 @@ test("auth, glossary, AI word search, and flashcard routes obey 2xx and 4xx cont
   expect(ErrorResponseSchema.safeParse(await missingCard.json()).success).toBe(
     true,
   );
+
+  const logout = await request.post("/api/auth/logout");
+  expect(logout.status()).toBe(200);
 });

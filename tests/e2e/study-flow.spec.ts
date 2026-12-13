@@ -20,6 +20,7 @@ test("authenticated user searches term, saves to glossary, creates and studies f
   await page.getByRole("button", { name: "Pesquisar" }).click();
 
   await expect(page.getByText("Definição com IA")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Semiologia/ })).toBeVisible();
   await page.getByRole("button", { name: "Salvar no glossário" }).click();
   await expect(
     page.getByRole("button", { name: "Salvo no glossário" }),
@@ -28,9 +29,12 @@ test("authenticated user searches term, saves to glossary, creates and studies f
   await page.getByRole("link", { name: "Glossário", exact: true }).click();
   await expect(page).toHaveURL(/\/glossario$/);
   await expect(page.getByText("Cianose").first()).toBeVisible();
+  await page.getByRole("button", { name: "Semiologia", exact: true }).click();
+  await expect(page.getByText("Cianose").first()).toBeVisible();
 
   await page.getByRole("link", { name: "Flashcards", exact: true }).click();
   await expect(page).toHaveURL(/\/flashcards$/);
+  await expect(page.getByLabel("Painel de progresso")).toBeVisible();
   await page.getByRole("tab", { name: "Criar", exact: true }).click();
   await page
     .getByPlaceholder("Frente — pergunta, frase ou palavra")
@@ -45,4 +49,6 @@ test("authenticated user searches term, saves to glossary, creates and studies f
   await expect(page.getByText("O que é cianose?")).toBeVisible();
   await page.getByRole("button", { name: "Ver a resposta" }).click();
   await expect(page.getByText("Coloração azulada das mucosas.")).toBeVisible();
+  await page.getByRole("button", { name: "Sei", exact: true }).click();
+  await expect(page.getByText("Sessão concluída!")).toBeVisible();
 });

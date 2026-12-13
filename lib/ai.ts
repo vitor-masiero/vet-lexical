@@ -51,12 +51,14 @@ REGRAS:
     { "texto": "<trecho ou paráfrase de uso real, extraído da literatura>", "fonte": "<referência bibliográfica>" }
   ],
   "sinonimos": ["<sinônimo 1>", "..."],
-  "observacao": "<nota adicional relevante, ou string vazia se não houver>"
+  "observacao": "<nota adicional relevante, ou string vazia se não houver>",
+  "tagsSugeridas": ["<disciplina ou área veterinária, ex: Semiologia, Clínica Médica>"]
 }
 - Os exemplos devem ser BIBLIOGRÁFICOS: utilize trechos ou paráfrases fiéis de fontes veterinárias reconhecidas (livros-texto, manuais, artigos científicos). NÃO invente frases genéricas nem exemplos fictícios.
 - Em "fonte", informe a referência da obra/autor/ano sempre que tiver confiança (ex.: "Merck Veterinary Manual", "Radostits et al., Veterinary Medicine, 10ª ed.").
 - NUNCA fabrique uma citação. Se não souber a referência exata, escreva "Referência não identificada" em "fonte".
 - Dê de 2 a 3 exemplos sempre que possível.
+- Em "tagsSugeridas", sugira de 1 a 3 tags curtas de disciplina/área (ex.: "Semiologia", "Farmacologia", "Anatomia", "Cirurgia", "Pequenos Animais").
 - Se o termo não for da área veterinária, defina-o normalmente no contexto de ciências da saúde e use fontes da área da saúde quando possível.`;
 
 export async function searchWord(term: string): Promise<WordDefinition> {
@@ -73,6 +75,7 @@ export async function searchWord(term: string): Promise<WordDefinition> {
       ],
       sinonimos: [`termo ${clean.toLowerCase()}`],
       observacao: "Resposta determinística de ambiente de teste.",
+      tagsSugeridas: ["Semiologia", "Clínica Geral"],
     };
   }
 

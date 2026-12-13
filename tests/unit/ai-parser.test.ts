@@ -40,6 +40,7 @@ describe("ai-parser", () => {
       ],
       sinonimos: ["falta de ar"],
       observacao: "nota",
+      tagsSugeridas: [],
     });
 
     const defaults = parseWordDefinition('{"definicao":"Def"}', "Termo");
@@ -49,6 +50,7 @@ describe("ai-parser", () => {
       exemplos: [],
       sinonimos: [],
       observacao: "",
+      tagsSugeridas: [],
     });
 
     const fallback = parseWordDefinition(
@@ -61,6 +63,7 @@ describe("ai-parser", () => {
       exemplos: [],
       sinonimos: [],
       observacao: "",
+      tagsSugeridas: [],
     });
   });
 

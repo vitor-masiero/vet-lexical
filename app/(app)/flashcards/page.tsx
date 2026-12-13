@@ -5,8 +5,9 @@ import { useToast } from "@/components/toast";
 import { StudyTab } from "@/components/flashcards/study-tab";
 import { CreateTab } from "@/components/flashcards/create-tab";
 import { ManageTab } from "@/components/flashcards/manage-tab";
+import { ProgressPanel } from "@/components/flashcards/progress-panel";
 import { apiFetch } from "@/lib/client-api";
-import type { Flashcard } from "@/lib/types";
+import type { Flashcard, StudyStats } from "@/lib/types";
 
 type Tab = "estudar" | "criar" | "cards";
 
@@ -19,13 +20,27 @@ const TABS: { id: Tab; label: string }[] = [
 export default function FlashcardsPage() {
   const { show } = useToast();
   const [cards, setCards] = useState<Flashcard[]>([]);
+  const [stats, setStats] = useState<StudyStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>("estudar");
 
+  const reloadStats = useCallback(async () => {
+    try {
+      const nextStats = await apiFetch<StudyStats>("/api/flashcards/stats");
+      setStats(nextStats);
+    } catch {
+      // Estatísticas são complementares; não bloqueiam a página.
+    }
+  }, []);
+
   const reload = useCallback(async () => {
     try {
-      const data = await apiFetch<Flashcard[]>("/api/flashcards");
+      const [data, nextStats] = await Promise.all([
+        apiFetch<Flashcard[]>("/api/flashcards"),
+        apiFetch<StudyStats>("/api/flashcards/stats").catch(() => null),
+      ]);
       setCards(data);
+      if (nextStats) setStats(nextStats);
     } catch (err) {
       show(
         err instanceof Error ? err.message : "Erro ao carregar flashcards.",
@@ -36,9 +51,15 @@ export default function FlashcardsPage() {
 
   useEffect(() => {
     let active = true;
-    apiFetch<Flashcard[]>("/api/flashcards")
-      .then((data) => {
-        if (active) setCards(data);
+    Promise.all([
+      apiFetch<Flashcard[]>("/api/flashcards"),
+      apiFetch<StudyStats>("/api/flashcards/stats").catch(() => null),
+    ])
+      .then(([data, nextStats]) => {
+        if (active) {
+          setCards(data);
+          if (nextStats) setStats(nextStats);
+        }
       })
       .catch((err) => {
         if (active) {
@@ -74,6 +95,8 @@ export default function FlashcardsPage() {
         </div>
       </div>
 
+      {!loading && stats && <ProgressPanel stats={stats} />}
+
       <div
         role="tablist"
         aria-label="Seções de flashcards"
@@ -106,7 +129,11 @@ export default function FlashcardsPage() {
       ) : (
         <>
           {tab === "estudar" && (
-            <StudyTab cards={cards} onGoCreate={() => setTab("criar")} />
+            <StudyTab
+              cards={cards}
+              onGoCreate={() => setTab("criar")}
+              onReviewed={reloadStats}
+            />
           )}
           {tab === "criar" && <CreateTab onCreated={reload} />}
           {tab === "cards" && (

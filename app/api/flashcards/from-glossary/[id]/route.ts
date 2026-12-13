@@ -36,6 +36,7 @@ export async function POST(
       front: entry.term,
       back: entry.definition,
       source: "glossary",
+      tags: entry.tags,
       glossaryEntryId: entry.id,
     },
   });

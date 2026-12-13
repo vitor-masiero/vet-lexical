@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserId } from "@/lib/auth";
 import { z } from "zod";
+import { normalizeTags } from "@/lib/srs";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ const updateSchema = z.object({
   definition: z.string().trim().min(1),
   examples: z.array(z.string()).default([]),
   synonyms: z.array(z.string()).default([]),
+  tags: z.array(z.string().trim().min(1).max(40)).optional(),
   note: z.string().trim().optional().default(""),
 });
 
@@ -54,6 +56,9 @@ export async function PUT(
       definition: parsed.data.definition,
       examples: parsed.data.examples,
       synonyms: parsed.data.synonyms,
+      ...(parsed.data.tags !== undefined
+        ? { tags: normalizeTags(parsed.data.tags) }
+        : {}),
       note: parsed.data.note || null,
     },
   });
